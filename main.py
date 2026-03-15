@@ -15,10 +15,10 @@ rzp = razorpay.Client(auth=(RZP_ID, RZP_SEC))
 # --- DB ENGINE ---
 def load_db():
     if not os.path.exists(DB_FILE):
-        return {"users": {}, "coupons": {"1Basic ": [], "2Basic ": [], "5Basic ": []}, "orders": {}}
+        return {"users": {}, "coupons": {"Basic 1": [], "Basic 2": [], "Basic 5": []}, "orders": {}}
     try:
         with open(DB_FILE, 'r') as f: return json.load(f)
-    except: return {"users": {}, "coupons": {"1Basic ": [], "2Basic ": [], "5Basic ": []}, "orders": {}}
+    except: return {"users": {}, "coupons": {"Basic 1": [], "Basic 2": [], "Basic 5": []}, "orders": {}}
 
 def save_db(data):
     with open(DB_FILE, 'w') as f: json.dump(data, f, indent=4)
@@ -41,7 +41,7 @@ def start(m):
     if uid not in db['users']:
         db['users'][uid] = {"coins": 0, "history": [], "last_spin": "", "active_discount": None, "refs": 0}
         save_db(db)
-    bot.send_message(uid, "🔱 GUILD CREDIT SHOP", reply_markup=main_menu(), parse_mode="Markdown")
+    bot.send_message(uid, "🔱 **INPUT ARMY PRO SHOP**", reply_markup=main_menu(), parse_mode="Markdown")
 
 # --- MASTER CALLBACK HANDLER ---
 @bot.callback_query_handler(func=lambda c: True)
@@ -51,7 +51,7 @@ def master_callback(c):
 
     # --- 1. SPIN & SPIN NOW FIX ---
     if c.data == "spin_info":
-        txt = "🎡 **DAILY SPIN**\n\nRewards:  24h Discounts!"
+        txt = "🎡 **DAILY SPIN**\n\nRewards: 5-20 Coins & 24h Discounts!"
         mk = types.InlineKeyboardMarkup().add(types.InlineKeyboardButton("🌀 SPIN NOW", callback_data="do_spin"))
         mk.add(types.InlineKeyboardButton("🔙 BACK", callback_data="home"))
         bot.edit_message_text(txt, uid, mid, reply_markup=mk, parse_mode="Markdown")
@@ -89,7 +89,7 @@ def master_callback(c):
 
     elif c.data == "stock":
         s = db['coupons']; u = db['users'][uid]
-        txt = f"🪙 **Coins: {u['coins']}**\n\n🛒 **Stock:**\n┕ 1Basic : `{len(s['1Basic '])}` \n┕ 2Basic : `{len(s['2Basic '])}` \n┕ 5Basic : `{len(s['5Basic '])}`"
+        txt = f"🪙 **Coins: {u['coins']}**\n\n🛒 **Stock:**\n┕ Basic 1: `{len(s['Basic 1'])}` \n┕ Basic 2: `{len(s['Basic 2'])}` \n┕ Basic 5: `{len(s['Basic 5'])}`"
         bot.edit_message_text(txt, uid, mid, reply_markup=main_menu(), parse_mode="Markdown")
 
     # --- 4. BUY & VERIFY LOGIC ---
@@ -132,3 +132,4 @@ if __name__ == "__main__":
     while True:
         try: bot.infinity_polling(timeout=20)
         except: time.sleep(5)
+
